@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👃 Schnupf Check-in App (V4: Editierbar)</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e8e8e8;
+            padding: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            color: #4CAF50;
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .input-area {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            margin-bottom: 15px;
+        }
+
+        #productInput {
+            flex-grow: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px 0 0 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .input-group button {
+            padding: 12px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s;
+        }
+
+        .input-group button:hover {
+            background-color: #45a049;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-buttons button {
+            flex: 1;
+            padding: 10px;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s;
+        }
+
+        #exportButton {
+            background-color: #2196F3;
+        }
+        #exportButton:hover {
+            background-color: #0b7dda;
+        }
+        
+        #analyzeButton {
+            background-color: #FF9800;
+        }
+        #analyzeButton:hover {
+            background-color: #e68a00;
+        }
+
+        /* Check-in Liste */
+        #checkinList {
+            list-style: none;
+            padding: 0;
+            margin-top: 30px;
+        }
+
+        #checkinList li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 10px;
+            background-color: #f9f9f9;
+            border-left: 5px solid #4CAF50;
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .checkin-details {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            flex-grow: 1; /* Nimmt Platz ein */
+        }
+
+        .checkin-details strong {
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .checkin-details small {
+            color: #777;
+            font-size: 0.85em;
+            margin-top: 3px;
+        }
+
+        .checkin-actions {
+            display: flex;
+            gap: 5px;
+            margin-left: 10px;
+        }
+
+        .checkin-actions button {
+            background-color: #9E9E9E; /* Grau für Edit */
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .checkin-actions button:hover {
+            background-color: #757575;
+        }
+        .checkin-actions .delete-btn {
+            background-color: #f44336;
+        }
+        .checkin-actions .delete-btn:hover {
+            background-color: #d32f2f;
+        }
+        .checkin-actions .save-btn {
+            background-color: #2196F3;
+        }
+        .checkin-actions .save-btn:hover {
+            background-color: #0b7dda;
+        }
+        
+        /* Bearbeitungsmodus */
+        .edit-mode input[type="text"], 
+        .edit-mode input[type="datetime-local"] {
+            width: 100%;
+            padding: 5px;
+            margin-bottom: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+        .edit-mode .checkin-details {
+            display: block; /* Aufheben der Flex-Spalte */
+        }
+
+        /* Styling für die Auswertung (vom V3 Code übernommen) */
+        #analysisContainer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+
+        #analysisContainer h2 {
+            text-align: center;
+            color: #FF9800;
+            margin-bottom: 20px;
+        }
+
+        #hourlyChart {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 10px;
+            background-color: #f0f0f0;
+            border-radius: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            font-size: 0.9em;
+            color: #333;
+        }
+
+        .chart-bar .hour-label {
+            width: 40px;
+            flex-shrink: 0;
+            text-align: right;
+            margin-right: 5px;
+            font-weight: bold;
+        }
+
+        .chart-bar .bar-inner {
+            flex-grow: 1;
+            height: 18px;
+            background-color: #e0e0e0;
+            border-radius: 3px;
+            position: relative;
+        }
+
+        .chart-bar .bar-fill {
+            height: 100%;
+            background-color: #4CAF50;
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.5s ease-out;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding-right: 5px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8em;
+            min-width: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>👃 Mein Schnupf Logbuch</h1>
+        
+        <div class="input-area">
+            <div class="input-group">
+                <input type="text" id="productInput" placeholder="Welche Sorte nimmst du gerade? (z.B. Gletscherprise)" maxlength="100">
+                <button onclick="addCheckIn()">Check-in!</button>
+            </div>
+            
+            <div class="action-buttons">
+                <button id="exportButton" onclick="exportCheckInsToTxt()">📥 Export</button>
+                <button id="analyzeButton" onclick="toggleAnalysis()">📈 Auswertung</button>
+            </div>
+        </div>
+
+        <ul id="checkinList">
+            </ul>
+
+        <div id="analysisContainer" style="display: none;">
+            <h2>📈 Schnupfzeiten pro Stunde</h2>
+            <div id="hourlyChart">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'snuffCheckins';
+
+        document.addEventListener('DOMContentLoaded', loadCheckIns);
+
+        /** HILFSFUNKTIONEN FÜR DATUM UND ZEIT **/
+
+        /**
+         * Konvertiert ISO-String in deutsches Format
+         * @param {string} isoString - ISO-8601 String
+         * @returns {string} Lokalisiertes Datum/Zeit
+         */
+        function formatDisplayTimestamp(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleString('de-DE', { 
+                year: 'numeric', 
+                month: '2-digit', 
+                day: '2-digit', 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        }
+        
+        /**
+         * Konvertiert ISO-String in das Format für <input type="datetime-local"> (YYYY-MM-DDTHH:MM)
+         * @param {string} isoString - ISO-8601 String
+         * @returns {string} Datetime-Local String
+         */
+        function formatDatetimeLocal(isoString) {
+            const date = new Date(isoString);
+            // Nutze slice(0, 16), um nur YYYY-MM-DDTHH:MM zu erhalten
+            return date.toISOString().slice(0, 16); 
+        }
+
+        /** DATENBANK-FUNKTIONEN **/
+
+        function getCheckIns() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+
+        function saveCheckIns(checkinArray) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(checkinArray));
+        }
+
+        /** CRUD-OPERATIONEN **/
+
+        function addCheckIn() {
+            const inputElement = document.getElementById('productInput');
+            const product = inputElement.value.trim();
+
+            if (product === "") {
+                alert("Bitte gib die Schnupfsorte ein, bevor du checkst!");
+                return;
+            }
+
+            const checkinDate = new Date();
+            const isoTimestamp = checkinDate.toISOString(); 
+
+            const newCheckin = {
+                id: Date.now(),
+                product: product,
+                timestamp: isoTimestamp, 
+            };
+
+            const checkins = getCheckIns();
+            checkins.unshift(newCheckin);
+            saveCheckIns(checkins);
+            
+            renderCheckInList(checkins);
+            inputElement.value = '';
+            updateAnalysisIfVisible();
+        }
+
+        function deleteCheckIn(id) {
+            let checkins = getCheckIns();
+            checkins = checkins.filter(checkin => checkin.id !== id); 
+            saveCheckIns(checkins);
+            renderCheckInList(checkins);
+            updateAnalysisIfVisible();
+        }
+
+        function editCheckIn(id) {
+            const checkins = getCheckIns();
+            const checkin = checkins.find(c => c.id === id);
+            if (!checkin) return;
+
+            const listItem = document.querySelector(`#checkinList li[data-id="${id}"]`);
+            listItem.classList.add('edit-mode');
+
+            // Speichere den aktuellen Inhalt für das Rendern
+            const detailsDiv = listItem.querySelector('.checkin-details');
+            const actionsDiv = listItem.querySelector('.checkin-actions');
+            
+            // Konvertiere ISO in das für das Input-Feld benötigte Format
+            const datetimeLocal = formatDatetimeLocal(checkin.timestamp);
+
+            // Setze den Details-Div auf Bearbeitungs-Modus (Inputs)
+            detailsDiv.innerHTML = `
+                <input type="text" id="edit-product-${id}" value="${checkin.product}" maxlength="100">
+                <input type="datetime-local" id="edit-timestamp-${id}" value="${datetimeLocal}">
+            `;
+            
+            // Ändere die Aktions-Buttons
+            actionsDiv.innerHTML = `
+                <button class="save-btn" onclick="saveCheckIn(${id})">Speichern</button>
+                <button onclick="cancelEdit(${id}, '${checkin.product}', '${checkin.timestamp}')">Abbrechen</button>
+            `;
+        }
+        
+        function cancelEdit(id, originalProduct, originalTimestamp) {
+            const listItem = document.querySelector(`#checkinList li[data-id="${id}"]`);
+            listItem.classList.remove('edit-mode');
+            
+            // Nur das Element neu rendern
+            renderListItem(id, originalProduct, originalTimestamp, listItem);
+
+            // Setze die ursprünglichen Buttons wieder ein
+            const actionsDiv = listItem.querySelector('.checkin-actions');
+            actionsDiv.innerHTML = `
+                <button onclick="editCheckIn(${id})">Bearbeiten</button>
+                <button class="delete-btn" onclick="deleteCheckIn(${id})">Löschen</button>
+            `;
+        }
+
+        function saveCheckIn(id) {
+            const productInput = document.getElementById(`edit-product-${id}`);
+            const timestampInput = document.getElementById(`edit-timestamp-${id}`);
+
+            const newProduct = productInput.value.trim();
+            const newTimestampString = timestampInput.value; // Format: YYYY-MM-DDTHH:MM
+
+            if (newProduct === "" || newTimestampString === "") {
+                alert("Bitte fülle alle Felder aus!");
+                return;
+            }
+
+            // Da das Input-Feld das korrekte Format liefert, kann es direkt in Date umgewandelt werden
+            const newISOTimestamp = new Date(newTimestampString).toISOString(); 
+
+            let checkins = getCheckIns();
+            const index = checkins.findIndex(c => c.id === id);
+
+            if (index !== -1) {
+                // Eintrag aktualisieren
+                checkins[index].product = newProduct;
+                checkins[index].timestamp = newISOTimestamp;
+                
+                // Sortiere die Check-ins neu nach Zeitstempel (neueste zuerst)
+                checkins.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+                saveCheckIns(checkins);
+                renderCheckInList(checkins); // Komplett neu rendern, da die Sortierung sich geändert haben könnte
+                updateAnalysisIfVisible();
+            }
+        }
+
+        /** RENDERING-FUNKTIONEN **/
+
+        function renderListItem(id, product, timestamp, listItemElement) {
+            const displayTimestamp = formatDisplayTimestamp(timestamp);
+            
+            listItemElement.innerHTML = `
+                <div class="checkin-details">
+                    <strong>${product}</strong>
+                    <small>Eingecheckt am: ${displayTimestamp}</small>
+                </div>
+                <div class="checkin-actions">
+                    <button onclick="editCheckIn(${id})">Bearbeiten</button>
+                    <button class="delete-btn" onclick="deleteCheckIn(${id})">Löschen</button>
+                </div>
+            `;
+        }
+
+        function renderCheckInList(checkinArray) {
+            const listElement = document.getElementById('checkinList');
+            listElement.innerHTML = '';
+
+            if (checkinArray.length === 0) {
+                listElement.innerHTML = '<li style="border-left: none; justify-content: center; color: #777;">Dein Logbuch ist leer! Zeit für den ersten Check-in.</li>';
+                return;
+            }
+
+            checkinArray.forEach(checkin => {
+                const listItem = document.createElement('li');
+                listItem.setAttribute('data-id', checkin.id);
+                
+                renderListItem(checkin.id, checkin.product, checkin.timestamp, listItem);
+                
+                listElement.appendChild(listItem);
+            });
+        }
+
+        function loadCheckIns() {
+            const checkins = getCheckIns();
+            // Beim Laden sicherstellen, dass die Liste nach Zeit sortiert ist
+            checkins.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            renderCheckInList(checkins);
+        }
+        
+        // ANALYSE-FUNKTIONEN (vom V3 Code übernommen)
+        
+        function updateAnalysisIfVisible() {
+            if (document.getElementById('analysisContainer').style.display !== 'none') {
+                renderHourlyAnalysis();
+            }
+        }
+
+        function toggleAnalysis() {
+            const analysisContainer = document.getElementById('analysisContainer');
+            if (analysisContainer.style.display === 'none' || analysisContainer.style.display === '') {
+                analysisContainer.style.display = 'block';
+                renderHourlyAnalysis();
+            } else {
+                analysisContainer.style.display = 'none';
+            }
+        }
+
+        function renderHourlyAnalysis() {
+            const checkins = getCheckIns();
+            const hourlyCounts = new Array(24).fill(0);
+
+            checkins.forEach(checkin => {
+                const date = new Date(checkin.timestamp); 
+                const hour = date.getHours(); 
+                hourlyCounts[hour]++;
+            });
+
+            const hourlyChart = document.getElementById('hourlyChart');
+            hourlyChart.innerHTML = '';
+
+            const maxCount = Math.max(...hourlyCounts);
+            
+            if (maxCount === 0) {
+                 hourlyChart.innerHTML = '<div style="text-align: center; color: #777; padding: 20px;">Noch keine Daten für die Auswertung. Checke zuerst Schnupf ein!</div>';
+                 return;
+            }
+
+            for (let i = 0; i < 24; i++) {
+                const count = hourlyCounts[i];
+                const percentage = (count / maxCount) * 100;
+
+                const barElement = document.createElement('div');
+                barElement.classList.add('chart-bar');
+
+                const hourLabel = document.createElement('span');
+                hourLabel.classList.add('hour-label');
+                hourLabel.textContent = `${String(i).padStart(2, '0')}h`;
+
+                const barInner = document.createElement('div');
+                barInner.classList.add('bar-inner');
+
+                const barFill = document.createElement('div');
+                barFill.classList.add('bar-fill');
+                barFill.style.width = `${percentage}%`;
+                barFill.textContent = count > 0 ? count : '';
+
+                barInner.appendChild(barFill);
+                barElement.appendChild(hourLabel);
+                barElement.appendChild(barInner);
+                hourlyChart.appendChild(barElement);
+            }
+        }
+    </script>
+
+</body>
+</html>
